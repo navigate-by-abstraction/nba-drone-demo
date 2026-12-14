@@ -200,6 +200,32 @@ function updateHud() {
     : `<b>${r.en}</b><br>speed ${speed.toFixed(2)} m/s<br>clearance ${clear.toFixed(2)} m<br>to goal ${goal.toFixed(1)} m`;
 }
 
+// ------------------------------------------------------------------ scene switch
+// one page for both flights: a button per scene that is online (its segments.json answers), shown once two are
+const SCENES = [{ w: 'birch', zh: '白桦密林', en: 'Birch forest' }, { w: 'garden', zh: '韩式庭院', en: 'Korean garden' }];
+Promise.all(SCENES.map((sc) => fetch(`videos/${sc.w}/segments.json`, { method: 'HEAD' })
+  .then((r) => r.ok).catch(() => false))).then((ok) => {
+  const live = SCENES.filter((_, i) => ok[i]);
+  if (live.length < 2) return;
+  const nav = document.getElementById('scenes');
+  live.forEach((sc) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.zh = sc.zh;
+    b.dataset.en = sc.en;
+    b.textContent = sc[lang];
+    b.classList.toggle('on', sc.w === W);
+    b.addEventListener('click', () => {
+      if (sc.w === W) return;
+      const q = new URLSearchParams(location.search);
+      q.set('w', sc.w);
+      q.set('lang', lang);
+      location.search = q.toString();
+    });
+    nav.appendChild(b);
+  });
+});
+
 // ------------------------------------------------------------------ language
 function setLang(l) {
   lang = l;
