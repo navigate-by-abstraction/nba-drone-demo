@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>360° drone flight</title>
+  <meta name="description" content="360-degree video of a quadrotor planning 3D paths with DDP; drag to look around.">
+  <style>
+    html, body { margin: 0; height: 100%; background: #0d0f12; color: #e9edf2; overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans CJK SC", sans-serif; }
+    #view { position: fixed; inset: 0; touch-action: none; cursor: grab; }
+    #view.drag { cursor: grabbing; }
+    .top { position: fixed; left: 16px; top: 14px; right: 16px; display: flex; gap: 12px; align-items: flex-start;
+      pointer-events: none; }
+    .title { background: rgba(10, 12, 16, .62); border-radius: 10px; padding: 10px 14px; max-width: 520px; }
+    .title h1 { margin: 0; font-size: 18px; font-weight: 650; }
+    .title p { margin: 4px 0 0; font-size: 13px; color: #b9c2cc; }
+    .hud { margin-left: auto; background: rgba(10, 12, 16, .62); border-radius: 10px; padding: 8px 12px;
+      font-size: 13px; line-height: 1.55; font-variant-numeric: tabular-nums; min-width: 170px; }
+    .hud b { font-weight: 600; color: #fff; }
+    .bar { position: fixed; left: 16px; right: 16px; bottom: 14px; display: flex; gap: 10px; align-items: center;
+      background: rgba(10, 12, 16, .62); border-radius: 10px; padding: 8px 12px; }
+    .bar button { background: #2a3038; color: #fff; border: 0; border-radius: 7px; padding: 7px 12px; font-size: 14px;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+    .bar button:hover { background: #38414c; }
+    .bar input[type=range] { flex: 1; accent-color: #ffb43c; }
+    .bar .t { font-size: 13px; color: #b9c2cc; min-width: 92px; text-align: right; font-variant-numeric: tabular-nums; }
+    .hint { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(10, 12, 16, .7);
+      padding: 12px 18px; border-radius: 10px; font-size: 15px; pointer-events: none; transition: opacity .6s; }
+    .wait { position: fixed; left: 50%; top: 62%; transform: translateX(-50%); font-size: 13px; color: #b9c2cc;
+      pointer-events: none; }
+    .lang { position: fixed; right: 16px; bottom: 70px; }
+    .lang button { background: rgba(10, 12, 16, .62); color: #cfd6de; border: 0; border-radius: 6px; padding: 4px 9px;
+      cursor: pointer; font-size: 12px; }
+    .lang button.on { color: #ffb43c; }
+    @media (max-width: 640px) {
+      .top { flex-direction: column; }
+      .hud { margin-left: 0; }
+      .title p { display: none; }
+      .bar { gap: 8px; padding: 8px 10px; }
+      .bar button { padding: 7px 10px; }
+      .bar .t { min-width: 0; font-size: 12px; }
+    }
+  </style>
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.min.js" } }
+  </script>
+  <script type="module" src="js/pano.js?v=4"></script>
+</head>
+<body>
+  <div id="view"></div>
+  <div class="top">
+    <div class="title">
+      <h1 data-zh="无人机飞行 · 360°" data-en="Drone flight · 360°">Drone flight · 360°</h1>
+      <p data-zh="相机跟着无人机走，拖动画面往任意方向看。"
+         data-en="The camera rides with the drone. Drag to look in any direction.">The camera rides with the drone. Drag to look in any direction.</p>
+    </div>
+    <div class="hud" id="hud"></div>
+  </div>
+  <div class="hint" id="hint" data-zh="拖动画面看四周 · 滚轮缩放" data-en="Drag to look around · scroll to zoom">Drag to look around · scroll to zoom</div>
+  <div class="wait" id="wait" data-zh="视频加载中…" data-en="Loading video…">Loading video…</div>
+  <div class="lang"><button data-l="zh">中文</button><button data-l="en" class="on">EN</button></div>
+  <div class="bar">
+    <button id="play" data-zh="播放" data-en="Play">Play</button>
+    <button id="front" data-zh="看前方" data-en="Face forward">Face forward</button>
+    <input id="seek" type="range" min="0" max="1000" value="0">
+    <span class="t" id="time">0:00 / 0:00</span>
+  </div>
+</body>
+</html>
